@@ -20,35 +20,27 @@
   html,body{background:var(--paper);font-family:var(--body);-webkit-tap-highlight-color:transparent}
 
   /* ---------- breach layer ---------- */
-  #breach{position:fixed;inset:0;z-index:10;background:#000;color:#fff;overflow:hidden;
-    display:flex;flex-direction:column;justify-content:space-between;
-    padding:calc(20px + env(safe-area-inset-top)) 20px calc(22px + env(safe-area-inset-bottom));
+  #breach{position:fixed;inset:0;z-index:10;background:#000;color:#e6e6e6;overflow:hidden;font-family:var(--mono);
     height:100vh;height:100svh;transition:transform .95s cubic-bezier(.76,0,.24,1)}
   #breach.gone{transform:translateY(-100%)}
-  .flood{position:absolute;left:0;right:0;bottom:0;height:100%;background:var(--red);
-    transform:scaleY(0);transform-origin:bottom;transition:transform .2s linear;z-index:0}
-  #breach>*:not(.flood){position:relative;z-index:1}
-
-  .bar{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
-  .who b{display:block;font-size:1.05rem;font-weight:700;line-height:1.2}
-  .who span{display:block;margin-top:3px;font-family:var(--mono);font-size:.78rem;opacity:.85}
-  .clock{font-family:var(--mono);font-size:.9rem;font-variant-numeric:tabular-nums;text-align:right}
-  .clock span{display:block;font-size:.7rem;opacity:.75;margin-bottom:2px}
-
-  .big{display:flex;align-items:flex-end;line-height:.78;font-family:var(--display);font-weight:900;
-    letter-spacing:-.01em;font-variant-numeric:tabular-nums}
-  .big #num{font-size:min(40vw,230px)}
-  .big i{font-style:normal;font-size:min(16vw,90px);margin:0 0 .04em .06em}
-  .cap{font-size:1rem;line-height:1.35;margin-top:14px;max-width:22ch;font-weight:600}
-
-  .files{font-family:var(--mono);font-size:.7rem;line-height:1.55;height:9.4em;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;border-top:1px solid rgba(255,255,255,.35);padding-top:8px}
-  .files div{display:flex;justify-content:space-between;gap:12px;white-space:nowrap}
-  .files div span:first-child{overflow:hidden;text-overflow:ellipsis}
-  .files div span:last-child{opacity:.75;flex:none}
-  .fc{font-family:var(--mono);font-size:.72rem;margin:0 0 6px;opacity:.9}
-  .log{font-family:var(--mono);font-size:.74rem;line-height:1.65;height:5.2em;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
-  .log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .log div:not(:last-child){opacity:.78}
+  #tm{position:absolute;inset:0;padding:calc(58px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));
+    display:flex;flex-direction:column;justify-content:flex-end;font-size:.7rem;line-height:1.5;overflow:hidden}
+  #tm div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .g{color:#4dff88}.r{color:#ff4455}.d{color:#8d8d8d}
+  .strip{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;justify-content:space-between;
+    padding:calc(12px + env(safe-area-inset-top)) 14px 11px;background:var(--red);color:#fff;font-size:.8rem;
+    font-variant-numeric:tabular-nums;opacity:0}
+  .strip.on{opacity:1}
+  .slam{position:absolute;left:0;right:0;top:46%;z-index:4;background:var(--red);color:#fff;padding:20px 16px 18px;display:none;
+    transform:translateY(-50%)}
+  .slam.on{display:block;animation:slam .24s cubic-bezier(.2,.9,.3,1) both}
+  @keyframes slam{from{transform:translateY(-50%) scale(1.45);opacity:0}to{transform:translateY(-50%) scale(1);opacity:1}}
+  .slam h2{font-family:var(--display);font-weight:900;text-transform:uppercase;line-height:.84;font-size:min(21vw,120px);white-space:nowrap}
+  .slam p{margin-top:12px;font-size:.78rem;line-height:1.55}
+  .flood{position:absolute;inset:0;background:var(--red);z-index:5;transform:scaleY(0);transform-origin:bottom;transition:transform .6s cubic-bezier(.7,0,.3,1)}
+  .glitch{animation:gl .26s steps(2,end)}
+  @keyframes gl{0%{transform:translate(0)}20%{transform:translate(-7px,2px);text-shadow:3px 0 #f00,-3px 0 #0ff}
+    40%{transform:translate(6px,-3px);filter:invert(1)}60%{transform:translate(-4px,1px)}100%{transform:none;text-shadow:none;filter:none}}
 
   /* ---------- reveal ---------- */
   #reveal{min-height:100vh;min-height:100svh;color:var(--ink);background:var(--paper);
@@ -74,6 +66,7 @@
 
   @media (prefers-reduced-motion:reduce){
     #breach,.flood{transition:none}
+    .glitch,.slam.on{animation:none}
     .on h1 .ln>span,.on .rest{transition:none}
   }
 </style>
@@ -104,20 +97,13 @@
 </main>
 
 <section id="breach" aria-live="polite">
+  <div class="strip" id="strip"><span>&#9679; undetected <b id="und">0.0</b>s</span><span>alerts raised <b>0</b></span></div>
+  <div id="tm"></div>
+  <div class="slam" id="slam">
+    <h2>Device<br>compromised</h2>
+    <p id="slamp">Remote access established.<br>No alert was raised.</p>
+  </div>
   <div class="flood" id="flood"></div>
-  <div class="bar">
-    <div class="who"><b>Device compromised</b><span id="who">...</span></div>
-    <div class="clock"><span>alerts raised</span><b id="left">0</b></div>
-  </div>
-  <div>
-    <div class="big"><b id="num">0.0</b><i>s</i></div>
-    <p class="cap">undetected. No alert has been raised.</p>
-  </div>
-  <div>
-    <div class="fc" id="fc">0 of 1,208 files copied</div>
-    <div class="files" id="files"></div>
-  </div>
-  <div class="log" id="log"></div>
 </section>
 
 <script>
@@ -141,85 +127,108 @@
   var tz = ''; try{ tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; }catch(e){}
   var city = tz ? tz.split('/').pop().replace(/_/g,' ') : 'unknown';
 
-  $('who').textContent = os + ', ' + city;
 
   function pad(n){return (n<10?'0':'')+n}
   function now(){var d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())}
 
-  var TOTAL = 8;
+  var TOTAL = 9;
   var start = Date.now();
-  var log = $('log');
-  function add(text){
-    var d = document.createElement('div');
-    d.textContent = now() + '  ' + text;
-    log.appendChild(d);
-    while(log.children.length > 4) log.removeChild(log.firstChild);
-    if(navigator.vibrate){ try{navigator.vibrate(25)}catch(e){} }
-  }
-
+  var tm = $('tm');
   var lang = navigator.language || 'en';
   var scr = (screen.width||0) + 'x' + (screen.height||0);
   var ip = '203.0.113.' + (20 + Math.floor(Math.random()*200));
-
-  var script = [
-    [0.2, 'inbound connection from ' + ip + ':4444'],
-    [1.1, 'handshake ok: ' + os + ', ' + browser + ', ' + scr],
-    [2.0, 'session token copied (' + lang + ', ' + (tz || 'unknown tz') + ')'],
-    [3.0, 'reverse shell opened'],
-    [4.0, 'privilege escalation: success'],
-    [5.0, 'reading photos, messages, keychain'],
-    [6.1, 'uploading to ' + ip],
-    [7.0, 'no endpoint protection found'],
-    [7.5, 'no one is watching this device']
-  ];
-  var si = 0;
-
   var android = /Android/.test(ua);
+
+  function line(cls, text){
+    var d = document.createElement('div');
+    if(cls) d.className = cls;
+    d.textContent = text;
+    tm.appendChild(d);
+    while(tm.children.length > 60) tm.removeChild(tm.firstChild);
+  }
+  function hex(n){var o='';for(var i=0;i<n;i++)o+='0123456789abcdef'[Math.floor(Math.random()*16)];return o}
+  function pick(a){return a[Math.floor(Math.random()*a.length)]}
+
   var names = android ? [
-    ['DCIM/Camera/IMG_','.jpg'], ['WhatsApp/Databases/msgstore','.db.crypt14'], ['Download/','.pdf'], ['DCIM/Screenshots/Screenshot_','.png'],
-    ['Android/data/chrome/Login Data',''], ['contacts2',' .db'], ['Pictures/IMG_','.jpg']
+    ['DCIM/Camera/IMG_','.jpg'], ['WhatsApp/Databases/msgstore','.db.crypt14'], ['Download/','.pdf'],
+    ['DCIM/Screenshots/Screenshot_','.png'], ['Pictures/IMG_','.jpg']
   ] : [
-    ['IMG_','.HEIC'], ['IMG_','.HEIC'], ['IMG_','.MOV'], ['Messages/chat','.db'], ['Notes/note','.sqlite'], ['Keychain/item','.db'],
-    ['Photos/Screenshot ','.png'], ['WhatsApp/ChatStorage','.sqlite'], ['Contacts/AddressBook','.vcf'], ['Downloads/doc','.pdf']
+    ['IMG_','.HEIC'], ['IMG_','.HEIC'], ['IMG_','.MOV'], ['Messages/chat','.db'], ['Notes/note','.sqlite'],
+    ['Photos/Screenshot ','.png'], ['WhatsApp/ChatStorage','.sqlite'], ['Downloads/doc','.pdf']
   ];
   var fixed = ['Passwords.csv','Keychain.db','Safari History.db','Contacts.vcf','Cookies.binarycookies'];
-  var files = $('files'), fc = $('fc'), total = 1208, fi = 0;
-  function fileLine(){
-    var n = names[Math.floor(Math.random()*names.length)];
-    var nm = Math.random() < .12 ? fixed[Math.floor(Math.random()*fixed.length)] : n[0] + (1000 + Math.floor(Math.random()*8999)) + n[1];
-    var kb = Math.random() < .5 ? (Math.floor(Math.random()*4800)+120) + ' KB' : (Math.random()*9+.3).toFixed(1) + ' MB';
-    var d = document.createElement('div');
-    var a1 = document.createElement('span'); a1.textContent = nm;
-    var a2 = document.createElement('span'); a2.textContent = kb;
-    d.appendChild(a1); d.appendChild(a2); files.appendChild(d);
-    while(files.children.length > 7) files.removeChild(files.firstChild);
+  var procs = android ? ['system_server','com.whatsapp','com.android.chrome','gms.persistent','keystore2']
+                      : ['imagent','keychaind','mediaserverd','SpringBoard','Safari','Photos'];
+
+  function noise(){
+    var r = Math.random();
+    if(r < .55){
+      var n = pick(names);
+      var nm = Math.random() < .12 ? pick(fixed) : n[0] + (1000 + Math.floor(Math.random()*8999)) + n[1];
+      var size = Math.random() < .5 ? (Math.floor(Math.random()*4800)+120) + ' KB' : (Math.random()*9+.3).toFixed(1) + ' MB';
+      line('', 'copy ' + nm + '  ->  ' + ip + '   ' + size + '   ok');
+    } else if(r < .8){
+      line('d', '0x' + hex(8) + '  ' + hex(2)+' '+hex(2)+' '+hex(2)+' '+hex(2)+' '+hex(2)+' '+hex(2)+' '+hex(2)+' '+hex(2));
+    } else {
+      line('d', '[' + (100 + Math.floor(Math.random()*900)) + '] attach ' + pick(procs) + ' ... ok');
+    }
   }
 
-  var t = setInterval(function(){
+  var script = [
+    [0.30, 'g', '$ ./connect --target ' + ip],
+    [0.75, 'g', '[+] handshake ok: ' + os + ', ' + browser + ', ' + scr],
+    [1.25, 'g', '[+] session token captured (' + lang + ', ' + (tz || 'unknown tz') + ')'],
+    [1.85, 'g', '[+] reverse shell opened on :4444'],
+    [2.40, 'g', '[+] privilege escalation: success'],
+    [2.95, 'g', '[+] reading photos, messages, keychain'],
+    [3.80, 'r', '[!] exfiltrating to ' + ip],
+    [5.20, 'r', '[!] camera access granted'],
+    [6.30, 'r', '[!] endpoint protection: none found'],
+    [7.10, 'r', '[!] security alerts raised: 0'],
+    [7.90, 'r', '[!] no one is watching this device']
+  ];
+  var si = 0, slammed = false, glitched2 = false, flooded = false;
+  $('slamp').innerHTML = '';
+  var sp = document.createElement('span'); sp.textContent = os + ', ' + city;
+  $('slamp').appendChild(sp);
+  $('slamp').appendChild(document.createElement('br'));
+  $('slamp').appendChild(document.createTextNode('Remote access established. No alert was raised.'));
+
+  function fit(){
+    var h = document.querySelector('.slam h2'), size = 120;
+    h.style.fontSize = size + 'px';
+    while(h.scrollWidth > h.clientWidth && size > 28){ size -= 3; h.style.fontSize = size + 'px'; }
+  }
+
+  function glitch(){
+    tm.classList.remove('glitch'); void tm.offsetWidth; tm.classList.add('glitch');
+    if(navigator.vibrate){ try{navigator.vibrate([60,40,90])}catch(e){} }
+  }
+
+  var tick = setInterval(function(){
     var el = (Date.now() - start) / 1000;
-    while(si < script.length && el >= script[si][0]){ add(script[si][1]); si++; }
-    var f = Math.min(1, el / TOTAL);
-    var p = Math.round(Math.pow(f, 1.35) * 100);       // slow start, fast finish
-    $('num').textContent = Math.min(el, TOTAL).toFixed(1);
-    $('flood').style.transform = 'scaleY(' + (p / 100) + ')';
-    if(el > 0.5){ fileLine(); if(f > .5) fileLine(); }
-    fi = Math.round(p / 100 * total);
-    fc.textContent = fi.toLocaleString('en-US') + ' of 1,208 files copied';
-    if(el >= TOTAL){ clearInterval(t); finish(); }
-  }, 100);
+    if(el > .3){
+      noise(); if(el > 1.5) noise();
+      while(si < script.length && el >= script[si][0]){
+        line(script[si][1], script[si][2]); si++;
+        if(navigator.vibrate){ try{navigator.vibrate(20)}catch(e){} }
+      }
+    }
+    if(el > 1.1) $('strip').classList.add('on');
+    $('und').textContent = Math.min(el, TOTAL).toFixed(1);
+    if(!slammed && el >= 3.4){ slammed = true; glitch(); $('slam').classList.add('on'); fit(); }
+    if(!glitched2 && el >= 6.0){ glitched2 = true; glitch(); }
+    if(!flooded && el >= TOTAL - 0.7){ flooded = true; $('flood').style.transform = 'scaleY(1)'; }
+    if(el >= TOTAL){ clearInterval(tick); finish(); }
+  }, 70);
 
   function finish(){
-    $('num').textContent = TOTAL.toFixed(1);
-    $('flood').style.transform = 'scaleY(1)';
-    fc.textContent = '1,208 of 1,208 files copied';
     document.title = 'AthenaSec';
     $('info').textContent = 'What the alert showed (' + os + ', ' + browser + ', ' + city + ') was read by your own browser and never sent anywhere. This page collects nothing.';
-    setTimeout(function(){
-      $('breach').classList.add('gone');
-      document.querySelector('meta[name=theme-color]').setAttribute('content','#eceeeb');
-      $('reveal').classList.add('on');
-      setTimeout(function(){ $('breach').style.display = 'none'; window.scrollTo(0,0); }, 1000);
-    }, 450);
+    $('breach').classList.add('gone');
+    document.querySelector('meta[name=theme-color]').setAttribute('content','#eceeeb');
+    $('reveal').classList.add('on');
+    setTimeout(function(){ $('breach').style.display = 'none'; window.scrollTo(0,0); }, 1000);
   }
 })();
 </script>
