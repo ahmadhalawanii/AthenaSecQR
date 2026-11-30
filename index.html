@@ -107,11 +107,11 @@
   <div class="flood" id="flood"></div>
   <div class="bar">
     <div class="who"><b>Device compromised</b><span id="who">...</span></div>
-    <div class="clock"><span>time left</span><b id="left">00:08</b></div>
+    <div class="clock"><span>alerts raised</span><b id="left">0</b></div>
   </div>
   <div>
-    <div class="big"><b id="num">0</b><i>%</i></div>
-    <p class="cap">of your data copied to an unknown server</p>
+    <div class="big"><b id="num">0.0</b><i>s</i></div>
+    <p class="cap">undetected. No alert has been raised.</p>
   </div>
   <div>
     <div class="fc" id="fc">0 of 1,208 files copied</div>
@@ -200,9 +200,8 @@
     while(si < script.length && el >= script[si][0]){ add(script[si][1]); si++; }
     var f = Math.min(1, el / TOTAL);
     var p = Math.round(Math.pow(f, 1.35) * 100);       // slow start, fast finish
-    $('num').textContent = p;
+    $('num').textContent = Math.min(el, TOTAL).toFixed(1);
     $('flood').style.transform = 'scaleY(' + (p / 100) + ')';
-    $('left').textContent = '00:' + pad(Math.max(0, Math.ceil(TOTAL - el)));
     if(el > 0.5){ fileLine(); if(f > .5) fileLine(); }
     fi = Math.round(p / 100 * total);
     fc.textContent = fi.toLocaleString('en-US') + ' of 1,208 files copied';
@@ -210,7 +209,7 @@
   }, 100);
 
   function finish(){
-    $('num').textContent = '100';
+    $('num').textContent = TOTAL.toFixed(1);
     $('flood').style.transform = 'scaleY(1)';
     fc.textContent = '1,208 of 1,208 files copied';
     document.title = 'AthenaSec';
