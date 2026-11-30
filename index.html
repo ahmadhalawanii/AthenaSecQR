@@ -61,6 +61,10 @@
   .who2{border-top:2px solid var(--ink);margin-top:26px;padding-top:16px}
   .who2 h2{font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:2.1rem;line-height:1;letter-spacing:.01em;margin-bottom:8px}
   .who2 .go{margin-top:14px;font-weight:700;font-size:1.08rem;color:var(--ink)}
+  .seen{list-style:none;margin:14px 0 4px}
+  .seen li{display:flex;gap:14px;padding:9px 0;border-top:1px solid #c9ccc8;font-size:.98rem;line-height:1.45}
+  .seen li:last-child{border-bottom:1px solid #c9ccc8}
+  .seen time{font-family:var(--mono);font-size:.82rem;color:var(--red);min-width:2.4em;padding-top:.15em;font-variant-numeric:tabular-nums}
   .rest .small{margin-top:22px;font-size:.76rem;line-height:1.55;color:var(--mute);max-width:44em}
 
   @media (prefers-reduced-motion:reduce){
@@ -82,7 +86,12 @@
     <p>A real attack wouldn't come with a countdown. You'd find out later, if you found out at all.</p>
     <div class="who2">
       <h2>AthenaSec</h2>
-      <p>Our final year project at UOWD. It watches a network for attacks like this and flags them while they're happening, so a security team can step in.</p>
+      <p>Our final year project at UOWD. It watches a network for attacks and flags them while they're happening, so a security team can step in. Here is the same attack as AthenaSec would have seen it:</p>
+      <ul class="seen">
+        <li><time>0:01</time><span>Connection from an unknown host. Flagged.</span></li>
+        <li><time>0:03</time><span>Session token copied. Alert raised.</span></li>
+        <li><time>0:05</time><span>Upload to a remote server. An AI agent investigates and sends an analyst the summary.</span></li>
+      </ul>
       <p class="go">Come to our stand and we'll show you how it works.</p>
     </div>
     <p class="small" id="info"></p>
