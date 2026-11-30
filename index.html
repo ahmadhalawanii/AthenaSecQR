@@ -53,11 +53,12 @@
   .on h1 .ln>span{transform:none;transition:transform .85s cubic-bezier(.16,.84,.24,1);transition-delay:calc(var(--i) * 110ms)}
   .rest{opacity:0}
   .on .rest{opacity:1;transition:opacity .6s ease .55s}
-  .rest p{font-size:1.06rem;line-height:1.6;max-width:36em;color:#252827}
+  .rest p{font-size:1.06rem;line-height:1.5;max-width:36em;color:#252827}
+  .rest .lede{font-size:1.2rem;font-weight:600;color:var(--ink)}
   .rest p+p{margin-top:12px}
   .who2{border-top:2px solid var(--ink);margin-top:26px;padding-top:16px}
   .who2 h2{font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:2.1rem;line-height:1;letter-spacing:.01em;margin-bottom:8px}
-  .who2 .go{margin-top:14px;font-weight:700;font-size:1.08rem;color:var(--ink)}
+  .who2 .go{margin-top:20px;font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:2rem;line-height:1;color:var(--ink)}
   .seen{list-style:none;margin:14px 0 4px}
   .seen li{display:flex;gap:14px;padding:9px 0;border-top:1px solid #c9ccc8;font-size:.98rem;line-height:1.45}
   .seen li:last-child{border-bottom:1px solid #c9ccc8}
@@ -80,17 +81,16 @@
     <span class="ln" style="--i:2"><span>real.</span></span>
   </h1>
   <div class="rest">
-    <p>Nothing on your phone was touched. Your browser gives every site your device type and timezone, and this page used them to make the alert look personal.</p>
-    <p>A real attack wouldn't come with a countdown. You'd find out later, if you found out at all.</p>
+    <p class="lede">Nothing on your phone was touched.</p>
     <div class="who2">
       <h2>AthenaSec</h2>
-      <p>Our project. It's a security platform for organizations, not an app for phones. It collects security alerts from a company's computers and servers, has an AI agent investigate each one, and leaves the final call to an analyst. Here is the same attack on a company machine, as AthenaSec would handle it:</p>
+      <p>We guard company networks. This is how we'd have seen your attack:</p>
       <ul class="seen">
-        <li><time>0:01</time><span>Connection from an unknown host. Picked up as a security alert.</span></li>
-        <li><time>0:03</time><span>Session token copied. The agent pulls the evidence and scores the risk.</span></li>
-        <li><time>0:05</time><span>Upload to a remote server. The address is checked against threat intelligence, and blocking it is put to an analyst to approve.</span></li>
+        <li><time>0:01</time><span>Unknown connection flagged</span></li>
+        <li><time>0:03</time><span>Evidence pulled, risk scored</span></li>
+        <li><time>0:05</time><span>Analyst asked to approve a block</span></li>
       </ul>
-      <p class="go">Come to our stand and we'll show you how it works.</p>
+      <p class="go">Come to our stand and see it work.</p>
     </div>
     <p class="small" id="info"></p>
   </div>
@@ -246,7 +246,7 @@
   function finish(){
     document.title = 'AthenaSec';
     document.documentElement.style.background = '#eceeeb'; document.body.style.background = '#eceeeb';
-    $('info').textContent = 'What the alert showed (' + os + ', ' + browser + ', ' + city + ') was read by your own browser and never sent anywhere. This page collects nothing.';
+    $('info').textContent = 'The device details in the alert were read by your own browser and never sent anywhere.';
     $('breach').classList.add('gone');
     document.querySelector('meta[name=theme-color]').setAttribute('content','#eceeeb');
     $('reveal').classList.add('on');
