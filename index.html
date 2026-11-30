@@ -17,10 +17,10 @@
     --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{background:var(--paper);font-family:var(--body);-webkit-tap-highlight-color:transparent}
+  html,body{background:#000;overscroll-behavior:none;font-family:var(--body);-webkit-tap-highlight-color:transparent}
 
   /* ---------- breach layer ---------- */
-  #breach{position:fixed;inset:0;z-index:10;background:#000;color:#e6e6e6;overflow:hidden;font-family:var(--mono);
+  #breach{position:fixed;inset:0;z-index:10;background:#000;color:#e6e6e6;overflow:hidden;font-family:var(--mono);touch-action:none;-webkit-user-select:none;user-select:none;
     height:100vh;height:100svh;transition:transform .95s cubic-bezier(.76,0,.24,1)}
   #breach.gone{transform:translateY(-100%)}
   #tm{position:absolute;inset:0;padding:calc(58px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));
@@ -145,7 +145,10 @@
     d.textContent = text;
     tm.appendChild(d);
     while(tm.children.length > 60) tm.removeChild(tm.firstChild);
+    return d;
   }
+  var typers = [];
+  function typeLine(cls, text){ typers.push({d: line(cls, ''), t: text, i: 0}); }
   function hex(n){var o='';for(var i=0;i<n;i++)o+='0123456789abcdef'[Math.floor(Math.random()*16)];return o}
   function pick(a){return a[Math.floor(Math.random()*a.length)]}
 
@@ -174,20 +177,28 @@
     }
   }
 
+  function rnd(a,b){return a + Math.floor(Math.random()*(b-a))}
+  var cores = navigator.hardwareConcurrency || 4;
+  var dpr = window.devicePixelRatio || 1;
+  var mem = navigator.deviceMemory ? ', ' + navigator.deviceMemory + ' GB ram' : '';
+  var counts = 'photos ' + rnd(2000,7000).toLocaleString('en-US') + ', messages ' + rnd(3000,24000).toLocaleString('en-US') + ', contacts ' + rnd(120,600);
   var script = [
-    [0.30, 'g', '$ ./connect --target ' + ip],
-    [0.75, 'g', '[+] handshake ok: ' + os + ', ' + browser + ', ' + scr],
-    [1.25, 'g', '[+] session token captured (' + lang + ', ' + (tz || 'unknown tz') + ')'],
-    [1.85, 'g', '[+] reverse shell opened on :4444'],
-    [2.40, 'g', '[+] privilege escalation: success'],
-    [2.95, 'g', '[+] reading photos, messages, keychain'],
-    [3.80, 'r', '[!] exfiltrating to ' + ip],
-    [5.20, 'r', '[!] camera access granted'],
-    [6.30, 'r', '[!] endpoint protection: none found'],
-    [7.10, 'r', '[!] security alerts raised: 0'],
-    [7.90, 'r', '[!] no one is watching this device']
+    [0.30, 'g', '$ ./connect --target ' + ip, true],
+    [0.85, 'g', '[+] handshake ok: ' + os + ', ' + browser + ', ' + scr],
+    [1.25, 'g', '[+] hardware: ' + cores + ' cores, dpr ' + dpr + mem],
+    [1.65, 'g', '[+] session token captured (' + lang + ', ' + (tz || 'unknown tz') + ')'],
+    [2.10, 'g', '[+] reverse shell opened on :4444'],
+    [2.55, 'g', '[+] privilege escalation: success'],
+    [3.00, 'g', '$ dump --photos --messages --keychain', true],
+    [3.90, 'r', '[!] ' + counts],
+    [4.60, 'r', '[!] saved passwords: ' + rnd(40,140) + ' decrypted'],
+    [5.30, 'r', '[!] camera access granted'],
+    [6.00, 'r', '[!] endpoint protection: none found'],
+    [6.50, 'r', '$ rm -rf /var/log/*   # remove traces', true],
+    [7.40, 'r', '[!] logs cleared. security alerts raised: 0'],
+    [8.00, 'r', '[!] no one is watching this device']
   ];
-  var si = 0, slammed = false, glitched2 = false, flooded = false;
+  var si = 0, slammed = false, glitched2 = false, flooded = false, pauseUntil = 0, burst = false;
   $('slamp').innerHTML = '';
   var sp = document.createElement('span'); sp.textContent = os + ', ' + city;
   $('slamp').appendChild(sp);
@@ -207,11 +218,21 @@
 
   var tick = setInterval(function(){
     var el = (Date.now() - start) / 1000;
-    if(el > .3){
+    var nowMs = Date.now();
+    if(el > .3 && nowMs >= pauseUntil){
+      if(burst){ for(var k=0;k<6;k++) noise(); burst = false; }
       noise(); if(el > 1.5) noise();
+      if(Math.random() < .03 && el < TOTAL - 1.5){ pauseUntil = nowMs + 280; burst = true; }
+    }
+    if(el > .3){
       while(si < script.length && el >= script[si][0]){
-        line(script[si][1], script[si][2]); si++;
+        if(script[si][3]) typeLine(script[si][1], script[si][2]); else line(script[si][1], script[si][2]);
+        si++;
         if(navigator.vibrate){ try{navigator.vibrate(20)}catch(e){} }
+      }
+      for(var q = typers.length - 1; q >= 0; q--){
+        var ty = typers[q]; ty.i += 2; ty.d.textContent = ty.t.slice(0, ty.i);
+        if(ty.i >= ty.t.length) typers.splice(q, 1);
       }
     }
     if(el > 1.1) $('strip').classList.add('on');
@@ -224,6 +245,7 @@
 
   function finish(){
     document.title = 'AthenaSec';
+    document.documentElement.style.background = '#eceeeb'; document.body.style.background = '#eceeeb';
     $('info').textContent = 'What the alert showed (' + os + ', ' + browser + ', ' + city + ') was read by your own browser and never sent anywhere. This page collects nothing.';
     $('breach').classList.add('gone');
     document.querySelector('meta[name=theme-color]').setAttribute('content','#eceeeb');
