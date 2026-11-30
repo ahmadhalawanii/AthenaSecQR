@@ -4,126 +4,50 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0a0000">
-<title>Security Alert</title>
+<meta name="theme-color" content="#b00014">
+<title>Warning</title>
 <style>
-  :root{--bg:#070000;--red:#ff2a3d;--deep:#7a0010;--amber:#ffb020;--txt:#f1d9dc;--dim:#8a6a6e;--cyan:#4de2ff;--green:#35ff8a}
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{min-height:100%;background:var(--bg);color:var(--txt);-webkit-tap-highlight-color:transparent;
-    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-  .stage{max-width:560px;margin:0 auto;min-height:100vh;padding:calc(16px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
+  html,body{min-height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+  body{background:#b00014;color:#fff}
 
-  /* ===== breach phase ===== */
-  #breach{display:flex;flex-direction:column;gap:14px;position:relative}
-  #breach::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:5;
-    box-shadow:inset 0 0 120px rgba(255,20,40,.35);animation:pulse 1.6s ease-in-out infinite}
-  @keyframes pulse{50%{box-shadow:inset 0 0 190px rgba(255,20,40,.6)}}
-  .top{display:flex;justify-content:space-between;align-items:center;font-size:.7rem;color:var(--dim);letter-spacing:.1em}
-  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:6px;animation:blink 1s steps(1) infinite}
-  @keyframes blink{50%{opacity:.15}}
-  .head{border:1px solid var(--red);background:linear-gradient(180deg,rgba(255,42,61,.22),rgba(122,0,16,.25));padding:16px 14px;border-radius:6px}
-  .head h1{font-size:1.45rem;line-height:1.2;color:#fff;letter-spacing:.01em}
-  .head p{margin-top:6px;color:#ffc4ca;font-size:.9rem;line-height:1.45}
-  .timer{display:flex;justify-content:space-between;align-items:baseline;border:1px solid #3a0a10;background:#0f0305;padding:12px 14px;border-radius:6px}
-  .timer span{font-size:.72rem;color:var(--dim);letter-spacing:.12em;text-transform:uppercase}
-  .timer b{font-size:1.9rem;color:var(--red);font-variant-numeric:tabular-nums}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .card{border:1px solid #2a0a0f;background:#0d0204;padding:10px 12px;border-radius:6px}
-  .card small{display:block;color:var(--dim);font-size:.64rem;letter-spacing:.12em;text-transform:uppercase}
-  .card strong{display:block;margin-top:4px;color:var(--red);font-size:1.25rem;font-variant-numeric:tabular-nums}
-  .card strong.w{color:#fff;font-size:.85rem;word-break:break-word}
-  .log{border:1px solid #2a0a0f;background:#050102;padding:10px 12px;border-radius:6px;font-size:.72rem;line-height:1.7;
-    height:210px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+  #breach{min-height:100vh;padding:calc(28px + env(safe-area-inset-top)) 22px 28px;display:flex;flex-direction:column;gap:18px;max-width:520px;margin:0 auto}
+  #breach h1{font-size:1.9rem;line-height:1.15;font-weight:700}
+  #breach p{font-size:1.02rem;line-height:1.5;opacity:.95}
+  .log{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;line-height:1.75;background:rgba(0,0,0,.35);padding:12px 14px;border-radius:4px;min-height:150px}
   .log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .log .t{color:var(--dim)} .log .r{color:var(--red)} .log .a{color:var(--amber)}
-  .bar{height:10px;background:#1a0509;border-radius:5px;overflow:hidden}
-  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--deep),var(--red));transition:width .4s linear}
-  .barlab{display:flex;justify-content:space-between;font-size:.7rem;color:#ffc4ca}
-  .warn{text-align:center;color:var(--red);font-size:.78rem;letter-spacing:.06em;line-height:1.5}
+  .row{display:flex;justify-content:space-between;font-size:.95rem;border-top:1px solid rgba(255,255,255,.3);padding-top:10px}
+  .row b{font-variant-numeric:tabular-nums}
+  .small{font-size:.85rem;opacity:.85}
 
-  /* ===== reveal phase ===== */
-  #reveal{display:none;flex-direction:column;gap:18px;animation:in .7s ease both}
-  @keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-  .safe{border:1px solid var(--green);background:rgba(53,255,138,.08);padding:16px;border-radius:8px}
-  .safe b{display:block;font-size:1.25rem;color:#eafff2;margin-bottom:6px}
-  .safe span{display:block;color:#b6e8cb;font-size:.9rem;line-height:1.55}
-  .brand{display:flex;align-items:center;gap:12px}
-  .logo{width:48px;height:48px;border:2px solid var(--cyan);display:grid;place-items:center;color:var(--cyan);font-weight:800;font-size:1.35rem;border-radius:11px;box-shadow:0 0 18px rgba(77,226,255,.35)}
-  .brand h2{font-size:1.5rem;color:#fff;letter-spacing:.03em}
-  .brand p{font-size:.7rem;color:var(--cyan);letter-spacing:.14em;text-transform:uppercase}
-  h3{color:#fff;font-size:1.3rem;line-height:1.35}
-  .lead{color:#c3d3cd;font-size:.97rem;line-height:1.6}
-  .steps{display:grid;gap:10px}
-  .step{border:1px solid #17323a;background:#07131a;padding:12px 14px;border-radius:8px}
-  .step em{font-style:normal;color:var(--cyan);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase}
-  .step p{color:#d6e4df;font-size:.9rem;line-height:1.5;margin-top:4px}
-  .cta{background:var(--cyan);color:#021014;text-align:center;padding:16px;border-radius:10px;font-weight:800;font-size:1.05rem;line-height:1.35}
-  .cta small{display:block;font-weight:600;font-size:.8rem;margin-top:3px;opacity:.8}
-  .info{font-size:.72rem;color:#7b8b86;line-height:1.6;border-top:1px dashed #1f2f2a;padding-top:10px}
-  .foot{color:#6e7f79;font-size:.68rem;text-align:center;line-height:1.6}
-  .glitch{animation:glitch .4s steps(2,end) 3}
-  @keyframes glitch{0%{transform:none}25%{transform:translate(-5px,2px);filter:hue-rotate(90deg) saturate(2)}
-    50%{transform:translate(5px,-2px)}75%{transform:translate(-3px,-3px);filter:hue-rotate(-90deg)}100%{transform:none}}
-  @media (prefers-reduced-motion:reduce){#breach::after,.dot,.glitch{animation:none}}
+  #reveal{display:none;background:#fff;color:#111;min-height:100vh}
+  #reveal .in{max-width:520px;margin:0 auto;padding:calc(40px + env(safe-area-inset-top)) 22px 40px;display:flex;flex-direction:column;gap:18px}
+  #reveal h1{font-size:2rem;line-height:1.15;font-weight:700}
+  #reveal p{font-size:1.05rem;line-height:1.6;color:#333}
+  #reveal .name{font-weight:700;color:#111}
+  #reveal .small{font-size:.8rem;color:#777;line-height:1.55}
 </style>
 </head>
 <body>
-<div class="stage">
 
-  <section id="breach" aria-live="polite">
-    <div class="top mono"><span><i class="dot"></i>LIVE</span><span id="clock">--:--:--</span></div>
+<div id="breach">
+  <h1>Your device has been compromised</h1>
+  <p>Someone is accessing this phone right now.</p>
+  <div class="log" id="log"></div>
+  <div class="row"><span>Data copied</span><b id="mb">0 MB</b></div>
+  <div class="row"><span>Time left</span><b id="left">00:08</b></div>
+  <p class="small">No security software was found on this device.</p>
+</div>
 
-    <div class="head">
-      <h1>Security breach detected</h1>
-      <p>Your device has been compromised. An unknown party has remote access to this session.</p>
-    </div>
-
-    <div class="timer"><span>Time until data is exposed</span><b class="mono" id="count">00:20</b></div>
-
-    <div class="grid">
-      <div class="card"><small>Device</small><strong class="w mono" id="dev">...</strong></div>
-      <div class="card"><small>Location</small><strong class="w mono" id="loc">...</strong></div>
-      <div class="card"><small>Data transferred</small><strong class="mono" id="mb">0 MB</strong></div>
-      <div class="card"><small>Sessions hijacked</small><strong class="mono" id="ses">0</strong></div>
-    </div>
-
-    <div class="log mono" id="log"></div>
-
-    <div>
-      <div class="barlab"><span>Extracting data</span><span id="pct">0%</span></div>
-      <div class="bar"><i id="fill"></i></div>
-    </div>
-
-    <div class="warn">No monitoring was detected on this device.<br>Nobody was alerted.</div>
-  </section>
-
-  <section id="reveal">
-    <div class="safe">
-      <b>Relax. You were not hacked.</b>
-      <span>This was a demo. Nothing was accessed, copied or sent anywhere. Everything you just saw ran inside this page, on your own phone, and stayed there.</span>
-    </div>
-
-    <div class="brand">
-      <div class="logo">A</div>
-      <div><h2>AthenaSec</h2><p>AI-driven security operations</p></div>
-    </div>
-
-    <h3>A real attacker would not have announced themselves.</h3>
-    <p class="lead">Most breaches go unnoticed for weeks, and nobody gets a countdown. AthenaSec watches your systems around the clock, catches the attack as it starts, and uses an AI layer to investigate and respond before the damage is done.</p>
-
-    <div class="steps">
-      <div class="step"><em>Detect</em><p>Collects and analyses security events across endpoints and servers in real time.</p></div>
-      <div class="step"><em>Investigate</em><p>AI agents triage the alert, connect the dots and explain what actually happened.</p></div>
-      <div class="step"><em>Respond</em><p>Guided response so your team acts in minutes, not days.</p></div>
-    </div>
-
-    <div class="cta">Come to the AthenaSec stand to get protected<small>See a live attack get caught, right here at the exhibition.</small></div>
-
-    <div class="info" id="info"></div>
-    <div class="foot">AthenaSec capstone project &middot; University of Wollongong in Dubai<br>This page collects no data and sets no cookies.</div>
-  </section>
-
+<div id="reveal">
+  <div class="in">
+    <h1>That wasn't real.</h1>
+    <p>Nothing on your phone was touched. Your browser gives every site your device type and timezone, and this page used them to make the alert look personal.</p>
+    <p>A real attack wouldn't come with a countdown. You'd find out later, if you found out at all.</p>
+    <p><span class="name">AthenaSec</span> is our final year project at UOWD. It watches a network for attacks like this and flags them while they're happening, so a security team can step in.</p>
+    <p>Come to our stand and we'll show you how it works.</p>
+    <p class="small" id="info"></p>
+  </div>
 </div>
 
 <script>
@@ -131,93 +55,64 @@
   var $ = function(id){return document.getElementById(id)};
   var ua = navigator.userAgent || '';
 
-  /* ---- device detection (read locally, never sent) ---- */
   var os;
-  if (/iPhone/.test(ua)) os = 'iPhone (iOS)';
-  else if (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) os = 'iPad (iPadOS)';
+  if (/iPhone/.test(ua)) os = 'iPhone';
+  else if (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) os = 'iPad';
   else if (/Android/.test(ua)) {
     var m = ua.match(/Android[^;]*;\s*([^;)]+?)(?:\s+Build|\)|;)/);
     var model = m && m[1] && !/^(K|wv|Mobile)$/.test(m[1]) ? m[1].trim() : '';
-    os = 'Android' + (model ? ' (' + model + ')' : '');
+    os = model ? 'Android ' + model : 'Android phone';
   }
-  else if (/Macintosh|Mac OS X/.test(ua)) os = 'Mac (macOS)';
+  else if (/Macintosh|Mac OS X/.test(ua)) os = 'Mac';
   else if (/Windows/.test(ua)) os = 'Windows PC';
-  else if (/Linux|X11/.test(ua)) os = 'Linux';
-  else os = 'Unknown device';
-  var browser = /EdgiOS|Edg\//.test(ua) ? 'Edge' : /SamsungBrowser/.test(ua) ? 'Samsung Internet' : /OPR\/|Opera/.test(ua) ? 'Opera'
-    : /FxiOS|Firefox/.test(ua) ? 'Firefox' : /CriOS|Chrome/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : 'Browser';
+  else os = 'device';
+  var browser = /EdgiOS|Edg\//.test(ua) ? 'Edge' : /SamsungBrowser/.test(ua) ? 'Samsung Internet' : /FxiOS|Firefox/.test(ua) ? 'Firefox'
+    : /CriOS|Chrome/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : 'browser';
   var tz = ''; try{ tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; }catch(e){}
-  var city = tz ? tz.split('/').pop().replace(/_/g,' ') : 'Unknown';
-  var lang = navigator.language || 'en';
-  var scr = (screen.width||0) + 'x' + (screen.height||0);
+  var city = tz ? tz.split('/').pop().replace(/_/g,' ') : 'unknown';
 
-  $('dev').textContent = os;
-  $('loc').textContent = city;
-
-  /* ---- clock ---- */
   function pad(n){return (n<10?'0':'')+n}
   function now(){var d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())}
-  setInterval(function(){$('clock').textContent=now()},1000); $('clock').textContent = now();
 
-  /* ---- timeline ---- */
-  var TOTAL = 24;            // seconds until auto-reveal
+  var TOTAL = 8;
   var start = Date.now();
   var log = $('log');
-  function add(cls, text){
+  function add(text){
     var d = document.createElement('div');
-    var t = document.createElement('span'); t.className='t'; t.textContent = '['+now()+'] ';
-    var s = document.createElement('span'); s.className=cls; s.textContent = text;
-    d.appendChild(t); d.appendChild(s); log.appendChild(d);
-    while(log.children.length > 11) log.removeChild(log.firstChild);
-    if(cls==='r' && navigator.vibrate){ try{navigator.vibrate(30)}catch(e){} }
+    d.textContent = now() + '  ' + text;
+    log.appendChild(d);
+    while(log.children.length > 6) log.removeChild(log.firstChild);
+    if(navigator.vibrate){ try{navigator.vibrate(25)}catch(e){} }
   }
 
   var script = [
-    [0.4,'a','probing ' + os + ' / ' + browser],
-    [1.6,'a','network scan: open connection found'],
-    [2.8,'r','session token captured'],
-    [4.0,'r','TLS downgrade on active session'],
-    [5.2,'a','device fingerprint: ' + scr + ' / ' + lang],
-    [6.4,'r','remote shell established'],
-    [7.6,'r','privilege escalation: success'],
-    [8.8,'a','locating: contacts, photos, messages'],
-    [10.0,'r','reading keychain store'],
-    [11.2,'r','uploading 214 files to 185.220.x.x'],
-    [12.6,'r','cloud accounts: 3 sessions hijacked'],
-    [14.0,'a','local time zone: ' + (tz || 'unknown')],
-    [15.4,'r','camera and microphone access requested'],
-    [16.8,'r','exfiltration at 4.2 MB/s'],
-    [18.2,'r','no endpoint protection found'],
-    [19.6,'r','no intrusion detection found'],
-    [21.0,'r','no one is monitoring this device'],
-    [22.4,'r','>>> data release imminent']
+    [0.2, 'connection from unknown host'],
+    [1.2, 'target: ' + os + ', ' + browser],
+    [2.2, 'location: ' + city],
+    [3.2, 'session token copied'],
+    [4.3, 'reading messages and photos'],
+    [5.4, 'uploading to remote server'],
+    [6.5, 'camera access granted'],
+    [7.3, 'no one is watching this device']
   ];
   var si = 0;
 
-  var timer = setInterval(function(){
+  var t = setInterval(function(){
     var el = (Date.now() - start) / 1000;
-    while(si < script.length && el >= script[si][0]){ add(script[si][1], script[si][2]); si++; }
-
-    var left = Math.max(0, Math.ceil(TOTAL - el));
-    $('count').textContent = '00:' + pad(left);
-
-    var p = Math.min(100, Math.round(el / TOTAL * 100));
-    $('fill').style.width = p + '%'; $('pct').textContent = p + '%';
-    $('mb').textContent = Math.round(Math.pow(el / TOTAL, 1.3) * 412) + ' MB';
-    $('ses').textContent = el < 4 ? 0 : el < 12 ? 1 : el < 16 ? 2 : 3;
-
-    if(el >= TOTAL){ clearInterval(timer); finish(); }
-  }, 200);
+    while(si < script.length && el >= script[si][0]){ add(script[si][1]); si++; }
+    $('left').textContent = '00:' + pad(Math.max(0, Math.ceil(TOTAL - el)));
+    $('mb').textContent = Math.round(Math.min(1, el / TOTAL) * 318) + ' MB';
+    if(el >= TOTAL){ clearInterval(t); finish(); }
+  }, 150);
 
   function finish(){
-    $('breach').classList.add('glitch');
-    setTimeout(function(){
-      $('breach').style.display = 'none';
-      document.querySelector('meta[name=theme-color]').setAttribute('content','#050a0c');
-      $('reveal').style.display = 'flex';
-      $('info').textContent = 'The details shown earlier (' + os + ', ' + browser + ', ' + city + ') were read locally by your own browser and never transmitted. Nothing on this page is real activity.';
-      window.scrollTo(0,0);
-    }, 1300);
+    $('breach').style.display = 'none';
+    document.body.style.background = '#fff';
+    document.querySelector('meta[name=theme-color]').setAttribute('content','#ffffff');
+    document.title = 'AthenaSec';
+    $('reveal').style.display = 'block';
+    $('info').textContent = 'What you saw earlier (' + os + ', ' + browser + ', ' + city + ') was read by your own browser and never sent anywhere. This page collects nothing.';
+    window.scrollTo(0,0);
   }
 })();
 </script>
