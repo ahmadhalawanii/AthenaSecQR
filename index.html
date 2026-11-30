@@ -4,51 +4,103 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#b00014">
+<meta name="theme-color" content="#000000">
 <title>Warning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&display=swap" rel="stylesheet">
 <style>
+  :root{
+    --ink:#0a0b0b; --paper:#eceeeb; --red:#d90010; --mute:#6b706c;
+    --display:"Big Shoulders Display","Barlow Condensed","Arial Narrow",Impact,sans-serif;
+    --body:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{min-height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
-  body{background:#b00014;color:#fff}
+  html,body{background:var(--paper);font-family:var(--body);-webkit-tap-highlight-color:transparent}
 
-  #breach{min-height:100vh;padding:calc(28px + env(safe-area-inset-top)) 22px 28px;display:flex;flex-direction:column;gap:18px;max-width:520px;margin:0 auto}
-  #breach h1{font-size:1.9rem;line-height:1.15;font-weight:700}
-  #breach p{font-size:1.02rem;line-height:1.5;opacity:.95}
-  .log{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;line-height:1.75;background:rgba(0,0,0,.35);padding:12px 14px;border-radius:4px;min-height:150px}
+  /* ---------- breach layer ---------- */
+  #breach{position:fixed;inset:0;z-index:10;background:#000;color:#fff;overflow:hidden;
+    display:flex;flex-direction:column;justify-content:space-between;
+    padding:calc(20px + env(safe-area-inset-top)) 20px calc(22px + env(safe-area-inset-bottom));
+    height:100vh;height:100svh;transition:transform .95s cubic-bezier(.76,0,.24,1)}
+  #breach.gone{transform:translateY(-100%)}
+  .flood{position:absolute;left:0;right:0;bottom:0;height:100%;background:var(--red);
+    transform:scaleY(0);transform-origin:bottom;transition:transform .2s linear;z-index:0}
+  #breach>*:not(.flood){position:relative;z-index:1}
+
+  .bar{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+  .who b{display:block;font-size:1.05rem;font-weight:700;line-height:1.2}
+  .who span{display:block;margin-top:3px;font-family:var(--mono);font-size:.78rem;opacity:.85}
+  .clock{font-family:var(--mono);font-size:.9rem;font-variant-numeric:tabular-nums;text-align:right}
+  .clock span{display:block;font-size:.7rem;opacity:.75;margin-bottom:2px}
+
+  .big{display:flex;align-items:flex-end;line-height:.78;font-family:var(--display);font-weight:900;
+    letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+  .big #num{font-size:min(50vw,300px)}
+  .big i{font-style:normal;font-size:min(20vw,110px);margin:0 0 .04em .06em}
+  .cap{font-size:1rem;line-height:1.35;margin-top:14px;max-width:22ch;font-weight:600}
+
+  .log{font-family:var(--mono);font-size:.78rem;line-height:1.7;height:6.8em;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
   .log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .row{display:flex;justify-content:space-between;font-size:.95rem;border-top:1px solid rgba(255,255,255,.3);padding-top:10px}
-  .row b{font-variant-numeric:tabular-nums}
-  .small{font-size:.85rem;opacity:.85}
+  .log div:not(:last-child){opacity:.78}
 
-  #reveal{display:none;background:#fff;color:#111;min-height:100vh}
-  #reveal .in{max-width:520px;margin:0 auto;padding:calc(40px + env(safe-area-inset-top)) 22px 40px;display:flex;flex-direction:column;gap:18px}
-  #reveal h1{font-size:2rem;line-height:1.15;font-weight:700}
-  #reveal p{font-size:1.05rem;line-height:1.6;color:#333}
-  #reveal .name{font-weight:700;color:#111}
-  #reveal .small{font-size:.8rem;color:#777;line-height:1.55}
+  /* ---------- reveal ---------- */
+  #reveal{min-height:100vh;min-height:100svh;color:var(--ink);background:var(--paper);
+    padding:calc(34px + env(safe-area-inset-top)) 22px calc(30px + env(safe-area-inset-bottom));
+    display:flex;flex-direction:column;justify-content:space-between;gap:34px;max-width:620px;margin:0 auto}
+  h1{font-family:var(--display);font-weight:900;text-transform:uppercase;line-height:.84;letter-spacing:-.005em;font-size:min(23vw,150px)}
+  h1 .ln{display:block;overflow:hidden;padding-top:.04em}
+  h1 .ln>span{display:block;transform:translateY(108%)}
+  h1 .ln:last-child{color:var(--red)}
+  .on h1 .ln>span{transform:none;transition:transform .85s cubic-bezier(.16,.84,.24,1);transition-delay:calc(var(--i) * 110ms)}
+  .rest{opacity:0}
+  .on .rest{opacity:1;transition:opacity .6s ease .55s}
+  .rest p{font-size:1.06rem;line-height:1.6;max-width:36em;color:#252827}
+  .rest p+p{margin-top:12px}
+  .who2{border-top:2px solid var(--ink);margin-top:26px;padding-top:16px}
+  .who2 h2{font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:2.1rem;line-height:1;letter-spacing:.01em;margin-bottom:8px}
+  .who2 .go{margin-top:14px;font-weight:700;font-size:1.08rem;color:var(--ink)}
+  .rest .small{margin-top:22px;font-size:.76rem;line-height:1.55;color:var(--mute);max-width:44em}
+
+  @media (prefers-reduced-motion:reduce){
+    #breach,.flood{transition:none}
+    .on h1 .ln>span,.on .rest{transition:none}
+  }
 </style>
 </head>
 <body>
 
-<div id="breach">
-  <h1>Your device has been compromised</h1>
-  <p>Someone is accessing this phone right now.</p>
-  <div class="log" id="log"></div>
-  <div class="row"><span>Data copied</span><b id="mb">0 MB</b></div>
-  <div class="row"><span>Time left</span><b id="left">00:08</b></div>
-  <p class="small">No security software was found on this device.</p>
-</div>
-
-<div id="reveal">
-  <div class="in">
-    <h1>That wasn't real.</h1>
+<main id="reveal">
+  <h1 aria-label="That wasn't real.">
+    <span class="ln" style="--i:0"><span>That</span></span>
+    <span class="ln" style="--i:1"><span>wasn't</span></span>
+    <span class="ln" style="--i:2"><span>real.</span></span>
+  </h1>
+  <div class="rest">
     <p>Nothing on your phone was touched. Your browser gives every site your device type and timezone, and this page used them to make the alert look personal.</p>
     <p>A real attack wouldn't come with a countdown. You'd find out later, if you found out at all.</p>
-    <p><span class="name">AthenaSec</span> is our final year project at UOWD. It watches a network for attacks like this and flags them while they're happening, so a security team can step in.</p>
-    <p>Come to our stand and we'll show you how it works.</p>
+    <div class="who2">
+      <h2>AthenaSec</h2>
+      <p>Our final year project at UOWD. It watches a network for attacks like this and flags them while they're happening, so a security team can step in.</p>
+      <p class="go">Come to our stand and we'll show you how it works.</p>
+    </div>
     <p class="small" id="info"></p>
   </div>
-</div>
+</main>
+
+<section id="breach" aria-live="polite">
+  <div class="flood" id="flood"></div>
+  <div class="bar">
+    <div class="who"><b>Device compromised</b><span id="who">...</span></div>
+    <div class="clock"><span>time left</span><b id="left">00:08</b></div>
+  </div>
+  <div>
+    <div class="big"><b id="num">0</b><i>%</i></div>
+    <p class="cap">of your data copied to an unknown server</p>
+  </div>
+  <div class="log" id="log"></div>
+</section>
 
 <script>
 (function(){
@@ -71,6 +123,8 @@
   var tz = ''; try{ tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; }catch(e){}
   var city = tz ? tz.split('/').pop().replace(/_/g,' ') : 'unknown';
 
+  $('who').textContent = os + ', ' + city;
+
   function pad(n){return (n<10?'0':'')+n}
   function now(){var d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())}
 
@@ -81,7 +135,7 @@
     var d = document.createElement('div');
     d.textContent = now() + '  ' + text;
     log.appendChild(d);
-    while(log.children.length > 6) log.removeChild(log.firstChild);
+    while(log.children.length > 5) log.removeChild(log.firstChild);
     if(navigator.vibrate){ try{navigator.vibrate(25)}catch(e){} }
   }
 
@@ -100,19 +154,25 @@
   var t = setInterval(function(){
     var el = (Date.now() - start) / 1000;
     while(si < script.length && el >= script[si][0]){ add(script[si][1]); si++; }
+    var f = Math.min(1, el / TOTAL);
+    var p = Math.round(Math.pow(f, 1.35) * 100);       // slow start, fast finish
+    $('num').textContent = p;
+    $('flood').style.transform = 'scaleY(' + (p / 100) + ')';
     $('left').textContent = '00:' + pad(Math.max(0, Math.ceil(TOTAL - el)));
-    $('mb').textContent = Math.round(Math.min(1, el / TOTAL) * 318) + ' MB';
     if(el >= TOTAL){ clearInterval(t); finish(); }
-  }, 150);
+  }, 120);
 
   function finish(){
-    $('breach').style.display = 'none';
-    document.body.style.background = '#fff';
-    document.querySelector('meta[name=theme-color]').setAttribute('content','#ffffff');
+    $('num').textContent = '100';
+    $('flood').style.transform = 'scaleY(1)';
     document.title = 'AthenaSec';
-    $('reveal').style.display = 'block';
-    $('info').textContent = 'What you saw earlier (' + os + ', ' + browser + ', ' + city + ') was read by your own browser and never sent anywhere. This page collects nothing.';
-    window.scrollTo(0,0);
+    $('info').textContent = 'What the alert showed (' + os + ', ' + browser + ', ' + city + ') was read by your own browser and never sent anywhere. This page collects nothing.';
+    setTimeout(function(){
+      $('breach').classList.add('gone');
+      document.querySelector('meta[name=theme-color]').setAttribute('content','#eceeeb');
+      $('reveal').classList.add('on');
+      setTimeout(function(){ $('breach').style.display = 'none'; window.scrollTo(0,0); }, 1000);
+    }, 450);
   }
 })();
 </script>
