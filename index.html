@@ -37,11 +37,16 @@
 
   .big{display:flex;align-items:flex-end;line-height:.78;font-family:var(--display);font-weight:900;
     letter-spacing:-.01em;font-variant-numeric:tabular-nums}
-  .big #num{font-size:min(50vw,300px)}
-  .big i{font-style:normal;font-size:min(20vw,110px);margin:0 0 .04em .06em}
+  .big #num{font-size:min(40vw,230px)}
+  .big i{font-style:normal;font-size:min(16vw,90px);margin:0 0 .04em .06em}
   .cap{font-size:1rem;line-height:1.35;margin-top:14px;max-width:22ch;font-weight:600}
 
-  .log{font-family:var(--mono);font-size:.78rem;line-height:1.7;height:6.8em;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+  .files{font-family:var(--mono);font-size:.7rem;line-height:1.55;height:9.4em;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;border-top:1px solid rgba(255,255,255,.35);padding-top:8px}
+  .files div{display:flex;justify-content:space-between;gap:12px;white-space:nowrap}
+  .files div span:first-child{overflow:hidden;text-overflow:ellipsis}
+  .files div span:last-child{opacity:.75;flex:none}
+  .fc{font-family:var(--mono);font-size:.72rem;margin:0 0 6px;opacity:.9}
+  .log{font-family:var(--mono);font-size:.74rem;line-height:1.65;height:5.2em;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
   .log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .log div:not(:last-child){opacity:.78}
 
@@ -108,6 +113,10 @@
     <div class="big"><b id="num">0</b><i>%</i></div>
     <p class="cap">of your data copied to an unknown server</p>
   </div>
+  <div>
+    <div class="fc" id="fc">0 of 1,208 files copied</div>
+    <div class="files" id="files"></div>
+  </div>
   <div class="log" id="log"></div>
 </section>
 
@@ -144,21 +153,47 @@
     var d = document.createElement('div');
     d.textContent = now() + '  ' + text;
     log.appendChild(d);
-    while(log.children.length > 5) log.removeChild(log.firstChild);
+    while(log.children.length > 4) log.removeChild(log.firstChild);
     if(navigator.vibrate){ try{navigator.vibrate(25)}catch(e){} }
   }
 
+  var lang = navigator.language || 'en';
+  var scr = (screen.width||0) + 'x' + (screen.height||0);
+  var ip = '203.0.113.' + (20 + Math.floor(Math.random()*200));
+
   var script = [
-    [0.2, 'connection from unknown host'],
-    [1.2, 'target: ' + os + ', ' + browser],
-    [2.2, 'location: ' + city],
-    [3.2, 'session token copied'],
-    [4.3, 'reading messages and photos'],
-    [5.4, 'uploading to remote server'],
-    [6.5, 'camera access granted'],
-    [7.3, 'no one is watching this device']
+    [0.2, 'inbound connection from ' + ip + ':4444'],
+    [1.1, 'handshake ok: ' + os + ', ' + browser + ', ' + scr],
+    [2.0, 'session token copied (' + lang + ', ' + (tz || 'unknown tz') + ')'],
+    [3.0, 'reverse shell opened'],
+    [4.0, 'privilege escalation: success'],
+    [5.0, 'reading photos, messages, keychain'],
+    [6.1, 'uploading to ' + ip],
+    [7.0, 'no endpoint protection found'],
+    [7.5, 'no one is watching this device']
   ];
   var si = 0;
+
+  var android = /Android/.test(ua);
+  var names = android ? [
+    ['DCIM/Camera/IMG_','.jpg'], ['WhatsApp/Databases/msgstore','.db.crypt14'], ['Download/','.pdf'], ['DCIM/Screenshots/Screenshot_','.png'],
+    ['Android/data/chrome/Login Data',''], ['contacts2',' .db'], ['Pictures/IMG_','.jpg']
+  ] : [
+    ['IMG_','.HEIC'], ['IMG_','.HEIC'], ['IMG_','.MOV'], ['Messages/chat','.db'], ['Notes/note','.sqlite'], ['Keychain/item','.db'],
+    ['Photos/Screenshot ','.png'], ['WhatsApp/ChatStorage','.sqlite'], ['Contacts/AddressBook','.vcf'], ['Downloads/doc','.pdf']
+  ];
+  var fixed = ['Passwords.csv','Keychain.db','Safari History.db','Contacts.vcf','Cookies.binarycookies'];
+  var files = $('files'), fc = $('fc'), total = 1208, fi = 0;
+  function fileLine(){
+    var n = names[Math.floor(Math.random()*names.length)];
+    var nm = Math.random() < .12 ? fixed[Math.floor(Math.random()*fixed.length)] : n[0] + (1000 + Math.floor(Math.random()*8999)) + n[1];
+    var kb = Math.random() < .5 ? (Math.floor(Math.random()*4800)+120) + ' KB' : (Math.random()*9+.3).toFixed(1) + ' MB';
+    var d = document.createElement('div');
+    var a1 = document.createElement('span'); a1.textContent = nm;
+    var a2 = document.createElement('span'); a2.textContent = kb;
+    d.appendChild(a1); d.appendChild(a2); files.appendChild(d);
+    while(files.children.length > 7) files.removeChild(files.firstChild);
+  }
 
   var t = setInterval(function(){
     var el = (Date.now() - start) / 1000;
@@ -168,12 +203,16 @@
     $('num').textContent = p;
     $('flood').style.transform = 'scaleY(' + (p / 100) + ')';
     $('left').textContent = '00:' + pad(Math.max(0, Math.ceil(TOTAL - el)));
+    if(el > 0.5){ fileLine(); if(f > .5) fileLine(); }
+    fi = Math.round(p / 100 * total);
+    fc.textContent = fi.toLocaleString('en-US') + ' of 1,208 files copied';
     if(el >= TOTAL){ clearInterval(t); finish(); }
-  }, 120);
+  }, 100);
 
   function finish(){
     $('num').textContent = '100';
     $('flood').style.transform = 'scaleY(1)';
+    fc.textContent = '1,208 of 1,208 files copied';
     document.title = 'AthenaSec';
     $('info').textContent = 'What the alert showed (' + os + ', ' + browser + ', ' + city + ') was read by your own browser and never sent anywhere. This page collects nothing.';
     setTimeout(function(){
