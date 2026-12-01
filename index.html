@@ -59,6 +59,9 @@
   .who2{border-top:2px solid var(--ink);margin-top:26px;padding-top:16px}
   .who2 h2{font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:2.1rem;line-height:1;letter-spacing:.01em;margin-bottom:8px}
   .rest .tag{margin-top:18px;font-size:1.08rem;font-weight:600;color:var(--ink)}
+  .more{display:block;margin-top:16px;padding:15px 18px;border:2px solid var(--ink);color:var(--ink);text-decoration:none;font-weight:700;font-size:1.05rem;text-align:center;border-radius:2px}
+  .more[hidden]{display:none}
+  .more:active{background:var(--ink);color:var(--paper)}
   .who2 .go{margin-top:8px;font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:2rem;line-height:1;color:var(--ink)}
   .seen{list-style:none;margin:14px 0 4px}
   .seen li{display:flex;gap:14px;padding:9px 0;border-top:1px solid #c9ccc8;font-size:.98rem;line-height:1.45}
@@ -93,6 +96,7 @@
       </ul>
       <p class="tag">We watch so you don't have to.</p>
       <p class="go">Come to our stand and see it work.</p>
+      <a class="more" id="more" href="#" hidden>View more</a>
     </div>
     <p class="small" id="info"></p>
   </div>
@@ -132,6 +136,9 @@
 
   function pad(n){return (n<10?'0':'')+n}
   function now(){var d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())}
+
+  var LANDING_URL = '';   // paste the AthenaSec landing page link here to show the "View more" button
+  if(LANDING_URL){ var mb = $('more'); mb.href = LANDING_URL; mb.hidden = false; }
 
   var TOTAL = 9;
   var start = Date.now();
